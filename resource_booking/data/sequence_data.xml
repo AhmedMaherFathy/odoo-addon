@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo noupdate="1">
+    <record id="seq_resource_booking" model="ir.sequence">
+        <field name="name">Resource Booking</field>
+        <field name="code">resource.booking</field>
+        <field name="prefix">RB/%(year)s/</field>
+        <field name="padding">4</field>
+        <field name="company_id" eval="False"/>
+    </record>
+</odoo>

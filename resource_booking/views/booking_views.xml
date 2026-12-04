@@ -1,0 +1,122 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+    <record id="resource_booking_view_list" model="ir.ui.view">
+        <field name="name">resource.booking.list</field>
+        <field name="model">resource.booking</field>
+        <field name="arch" type="xml">
+            <list decoration-success="state == 'approved'" decoration-warning="state == 'pending'"
+                  decoration-muted="state in ('cancelled', 'rejected')">
+                <field name="name"/>
+                <field name="resource_id"/>
+                <field name="resource_type" optional="hide"/>
+                <field name="user_id"/>
+                <field name="start"/>
+                <field name="stop"/>
+                <field name="purpose"/>
+                <field name="state" widget="badge"
+                       decoration-success="state == 'approved'" decoration-warning="state == 'pending'"
+                       decoration-danger="state == 'rejected'"/>
+                <field name="company_id" groups="base.group_multi_company" optional="show"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="resource_booking_view_form" model="ir.ui.view">
+        <field name="name">resource.booking.form</field>
+        <field name="model">resource.booking</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <field name="can_approve" invisible="1"/>
+                    <button name="action_submit" string="Submit" type="object" class="btn-primary"
+                            invisible="state != 'draft'"/>
+                    <button name="action_approve" string="Approve" type="object" class="btn-primary"
+                            invisible="state != 'pending' or not can_approve"/>
+                    <button name="action_reject" string="Reject" type="object"
+                            invisible="state != 'pending' or not can_approve"/>
+                    <button name="action_cancel" string="Cancel" type="object"
+                            invisible="state in ('rejected', 'cancelled')"/>
+                    <button name="action_reset_draft" string="Reset to Draft" type="object"
+                            invisible="state not in ('rejected', 'cancelled')"/>
+                    <field name="state" widget="statusbar" statusbar_visible="draft,pending,approved"/>
+                </header>
+                <sheet>
+                    <div class="oe_title">
+                        <h1><field name="name"/></h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="company_id" groups="base.group_multi_company"
+                                   readonly="state != 'draft'"/>
+                            <field name="resource_id" readonly="state != 'draft'"
+                                   options="{'no_create': True}"/>
+                            <field name="resource_type"/>
+                            <field name="purpose" readonly="state != 'draft'"/>
+                            <field name="attendee_count" readonly="state != 'draft'"/>
+                        </group>
+                        <group>
+                            <field name="user_id" readonly="state != 'draft'"/>
+                            <field name="start" readonly="state != 'draft'"/>
+                            <field name="stop" readonly="state != 'draft'"/>
+                            <field name="approver_id" invisible="not approver_id"/>
+                        </group>
+                    </group>
+                    <field name="notes" placeholder="Notes..."/>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="resource_booking_view_calendar" model="ir.ui.view">
+        <field name="name">resource.booking.calendar</field>
+        <field name="model">resource.booking</field>
+        <field name="arch" type="xml">
+            <calendar string="Bookings" date_start="start" date_stop="stop" color="resource_id"
+                      mode="week" event_limit="5" quick_create="0">
+                <field name="resource_id" filters="1"/>
+                <field name="user_id"/>
+                <field name="purpose"/>
+                <field name="state"/>
+            </calendar>
+        </field>
+    </record>
+
+    <record id="resource_booking_view_search" model="ir.ui.view">
+        <field name="name">resource.booking.search</field>
+        <field name="model">resource.booking</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"/>
+                <field name="resource_id"/>
+                <field name="user_id"/>
+                <field name="purpose"/>
+                <filter name="my" string="My Bookings" domain="[('user_id', '=', uid)]"/>
+                <filter name="pending" string="Waiting Approval" domain="[('state', '=', 'pending')]"/>
+                <filter name="approved" string="Approved" domain="[('state', '=', 'approved')]"/>
+                <separator/>
+                <filter name="rooms" string="Meeting Rooms" domain="[('resource_type', '=', 'room')]"/>
+                <filter name="cars" string="Company Cars" domain="[('resource_type', '=', 'car')]"/>
+                <group>
+                    <filter name="group_resource" string="Resource" context="{'group_by': 'resource_id'}"/>
+                    <filter name="group_user" string="Requested by" context="{'group_by': 'user_id'}"/>
+                    <filter name="group_state" string="Status" context="{'group_by': 'state'}"/>
+                    <filter name="group_start" string="Start" context="{'group_by': 'start:day'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="resource_booking_action" model="ir.actions.act_window">
+        <field name="name">Bookings</field>
+        <field name="res_model">resource.booking</field>
+        <field name="view_mode">calendar,list,form</field>
+    </record>
+
+    <record id="resource_booking_action_to_approve" model="ir.actions.act_window">
+        <field name="name">To Approve</field>
+        <field name="res_model">resource.booking</field>
+        <field name="view_mode">list,form,calendar</field>
+        <field name="domain">[('state', '=', 'pending')]</field>
+    </record>
+</odoo>

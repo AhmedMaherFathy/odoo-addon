@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+    <menuitem id="menu_resource_booking_root" name="Resource Booking" sequence="60"
+
+              groups="group_booking_user"/>
+    <menuitem id="menu_resource_booking_bookings" name="Bookings" parent="menu_resource_booking_root"
+              action="resource_booking_action" sequence="10"/>
+    <menuitem id="menu_resource_booking_to_approve" name="To Approve" parent="menu_resource_booking_root"
+              action="resource_booking_action_to_approve" sequence="20" groups="group_booking_manager"/>
+    <menuitem id="menu_resource_booking_config" name="Configuration" parent="menu_resource_booking_root"
+              sequence="90" groups="group_booking_manager"/>
+    <menuitem id="menu_resource_booking_resources" name="Resources" parent="menu_resource_booking_config"
+              action="resource_booking_resource_action" sequence="10"/>
+</odoo>
